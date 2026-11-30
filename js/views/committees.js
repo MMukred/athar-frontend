@@ -109,7 +109,7 @@
       const selfEmail = (App.currentUser && App.currentUser.email) ? String(App.currentUser.email).toLowerCase() : null;
       const isSelf = (v) => (selfVolId && v.id === selfVolId) || (selfEmail && v.email && String(v.email).toLowerCase() === selfEmail);
       const groupMembers = g.items;
-      const countIn = (c) => c ? state.volunteers.filter(v => v.committee_id === c.id && v.status !== "archived" && !isSelf(v)).length : 0;
+      const countIn = (c) => c ? state.volunteers.filter(v => v.committee_id === c.id && window.AtharStore.isMember(v) && !isSelf(v)).length : 0;
       const hoursIn = (c) => c ? state.volunteer_hours.filter(h => h.committee_id === c.id && h.status === "approved").reduce((acc, h) => acc + Number(h.hours), 0) : 0;
       const memberCount = groupMembers.reduce((n, c) => n + countIn(c), 0);
       const commHours = groupMembers.reduce((n, c) => n + hoursIn(c), 0);
@@ -174,7 +174,7 @@
       const selfVolId2 = (App.currentUser && (App.currentUser.volunteer_id || App.currentUser.volunteerId)) || null;
       const selfEmail2 = (App.currentUser && App.currentUser.email) ? String(App.currentUser.email).toLowerCase() : null;
       const isSelf2 = (v) => (selfVolId2 && v.id === selfVolId2) || (selfEmail2 && v.email && String(v.email).toLowerCase() === selfEmail2);
-      const count = state.volunteers.filter(v => v.committee_id === comm.id && v.status !== "archived" && !isSelf2(v)).length;
+      const count = state.volunteers.filter(v => v.committee_id === comm.id && window.AtharStore.isMember(v) && !isSelf2(v)).length;
       const hours = state.volunteer_hours.filter(h => h.committee_id === comm.id && h.status === "approved").reduce((a, b) => a + Number(b.hours), 0);
       const isArchived = comm.status === "archived";
       return `
@@ -342,7 +342,7 @@
     const selfVolId3 = (App.currentUser && (App.currentUser.volunteer_id || App.currentUser.volunteerId)) || null;
     const selfEmail3 = (App.currentUser && App.currentUser.email) ? String(App.currentUser.email).toLowerCase() : null;
     const isSelf3 = (v) => (selfVolId3 && v.id === selfVolId3) || (selfEmail3 && v.email && String(v.email).toLowerCase() === selfEmail3);
-    const members = state.volunteers.filter(v => v.committee_id === comm.id && v.status !== "archived" && !isSelf3(v));
+    const members = state.volunteers.filter(v => v.committee_id === comm.id && window.AtharStore.isMember(v) && !isSelf3(v));
     const commMeetings = state.meetings.filter(m => m.committee_id === comm.id || m.committee_id === null);
     const commHours = state.volunteer_hours.filter(h => h.committee_id === comm.id && h.status === "approved");
     const totalHours = commHours.reduce((a, b) => a + Number(b.hours), 0);

@@ -370,7 +370,7 @@ window.AtharModals = (function () {
       ? (App.currentUser.committee_id || (App.currentUser.committee && App.currentUser.committee.id) || null)
       : null;
     const active = state.volunteers.filter(v =>
-      v.status !== "archived" && (!isLeader || v.committee_id === leaderCid)
+      window.AtharStore.isMember(v) && (!isLeader || v.committee_id === leaderCid)
     );
     const L = (ar, en) => (App.currentLang === "ar" ? ar : en);
 
@@ -591,7 +591,7 @@ window.AtharModals = (function () {
     const existing = committeeId ? state.committees.find(c => c.id === committeeId) : null;
     const isEdit = !!existing;
     const committeeMembers = isEdit
-      ? state.volunteers.filter(v => v.committee_id === existing.id && v.status !== "archived")
+      ? state.volunteers.filter(v => v.committee_id === existing.id && window.AtharStore.isMember(v))
       : [];
     const currentLeaderId = existing && existing.leader ? existing.leader.id : "";
     const memberLabel = (v) => {

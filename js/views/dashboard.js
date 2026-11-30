@@ -89,7 +89,7 @@
 
     // Defensive client-side scoping — the API already scopes leaders.
     const members = state.volunteers.filter(v =>
-      v.status !== "archived" && v.committee_id === committeeId &&
+      window.AtharStore.isMember(v) && v.committee_id === committeeId &&
       (!App.currentUser.gender || !v.gender || v.gender === App.currentUser.gender)
     );
     const memberIds = new Set(members.map(v => v.id));
@@ -669,7 +669,7 @@
       renderLeaderDashboard(container, cid);
       return;
     }
-    const totalVolunteers = state.volunteers.filter(v => v.status !== "archived").length;
+    const totalVolunteers = state.volunteers.filter(v => window.AtharStore.isMember(v)).length;
     const totalCommittees = state.committees.filter(c => c.status === "active").length;
     const totalHours = state.volunteer_hours.filter(h => h.status === "approved").reduce((acc, h) => acc + Number(h.hours), 0);
     const totalCerts = state.certificates.filter(c => c.status === "issued").length;
@@ -685,7 +685,7 @@
     const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
     const newVolsThisMonth = state.volunteers.filter(v => {
-      if (v.status === "archived" || !v.join_date) return false;
+      if (!window.AtharStore.isMember(v) || !v.join_date) return false;
       const d = new Date(v.join_date);
       return !isNaN(d) && d >= monthStart;
     }).length;
@@ -705,7 +705,7 @@
     }).length;
     // -------- This week --------
     const newVolsThisWeek = state.volunteers.filter(v => {
-      if (v.status === "archived" || !v.join_date) return false;
+      if (!window.AtharStore.isMember(v) || !v.join_date) return false;
       const d = new Date(v.join_date);
       return !isNaN(d) && d >= weekStart;
     }).length;
@@ -777,14 +777,14 @@
       .map(c => ({
         id: c.id,
         name: App.currentLang === "ar" ? c.name_ar : c.name_en,
-        count: state.volunteers.filter(v => v.committee_id === c.id && v.status !== "archived").length,
+        count: state.volunteers.filter(v => v.committee_id === c.id && window.AtharStore.isMember(v)).length,
       }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 6);
     const maxCommCount = Math.max(...commCounts.map(c => c.count), 1);
 
     const topVolunteers = state.volunteers
-      .filter(v => v.status !== "archived")
+      .filter(v => window.AtharStore.isMember(v))
       .map(v => ({
         id: v.id,
         name: App.currentLang === "ar" ? (v.full_name_ar || v.full_name) : v.full_name,
@@ -811,12 +811,12 @@ const certTarget = Number(state.settings.certificate_ready_hours) || 50;
     const idleDaysOf = (v) => { const last = Math.max(lastActivityTs(v) || 0, v.join_date ? new Date(v.join_date).getTime() : 0); if (!last) return null; return Math.floor((Date.now() - last) / DAY_MS); };
     const isIdle = (v) => { if (!state.activityLoaded) return false; const d = idleDaysOf(v); return d !== null && d >= FOLLOWUP_DAYS; };
     const followupCount = state.volunteers.filter(v => v.status === "active" && isIdle(v)).length;
-    const readyCount = state.volunteers.filter(v => v.status !== "archived" && isCertReady(v)).length;
+    const readyCount = state.volunteers.filter(v => window.AtharStore.isMember(v) && isCertReady(v)).length;
 
     // Needs-attention counts
     const idleVols = state.volunteers.filter(v => v.status === "active" && isIdle(v)).length;
-    const unassignedVols = state.volunteers.filter(v => v.status !== "archived" && !v.committee_id).length;
-    const emptyComms = state.committees.filter(c => c.status === "active" && state.volunteers.filter(v => v.committee_id === c.id && v.status !== "archived").length === 0).length;
+    const unassignedVols = state.volunteers.filter(v => window.AtharStore.isMember(v) && !v.committee_id).length;
+    const emptyComms = state.committees.filter(c => c.status === "active" && state.volunteers.filter(v => v.committee_id === c.id && window.AtharStore.isMember(v)).length === 0).length;
 
     let dupCount = 0;
     try {
@@ -1052,15 +1052,15 @@ const certTarget = Number(state.settings.certificate_ready_hours) || 50;
         <div style="padding:10px 12px; background:var(--warning-light); border:1px solid var(--warning-border); border-radius:var(--radius-md); margin-bottom:10px;">
           <div style="font-weight:600; color:var(--neutral-900); font-size:13px; margin-bottom:6px;">${emptyComms} ${App.currentLang === "ar" ? "لجنة بدون أعضاء" : "committees with no members"}</div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            ${state.committees.filter(c => c.status === 'active' && state.volunteers.filter(v => v.committee_id === c.id && v.status !== 'archived').length === 0).map(c => `
+            ${state.committees.filter(c => c.status === 'active' && state.volunteers.filter(v => v.committee_id === c.id && window.AtharStore.isMember(v)).length === 0).map(c => `
               <span class="mini-chip" style="background:var(--warning-light); color:var(--warning-strong);">${escapeHtml(App.currentLang === 'ar' ? c.name_ar : c.name_en)}</span>
             `).join('')}
           </div>
         </div>
         ` : ''}
         <div style="display:flex; flex-direction:column; gap:6px;">
-          ${state.committees.filter(c => c.status === 'active').sort((a,b) => state.volunteers.filter(v => v.committee_id === b.id && v.status !== 'archived').length - state.volunteers.filter(v => v.committee_id === a.id && v.status !== 'archived').length).slice(0, 6).map(c => {
-            const cnt = state.volunteers.filter(v => v.committee_id === c.id && v.status !== 'archived').length;
+          ${state.committees.filter(c => c.status === 'active').sort((a,b) => state.volunteers.filter(v => v.committee_id === b.id && window.AtharStore.isMember(v)).length - state.volunteers.filter(v => v.committee_id === a.id && window.AtharStore.isMember(v)).length).slice(0, 6).map(c => {
+            const cnt = state.volunteers.filter(v => v.committee_id === c.id && window.AtharStore.isMember(v)).length;
             const pct = totalVolunteers > 0 ? Math.round((cnt / totalVolunteers) * 100) : 0;
             return `
             <div style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="window.AtharApp.goVolunteersFilter('all', { comm: '${c.id}' })">
@@ -1154,7 +1154,7 @@ const certTarget = Number(state.settings.certificate_ready_hours) || 50;
              <div class="empty-state-title">${window.AtharTx("No committees yet")}</div>
            </div>`
         : state.committees.map(c => {
-          const count = state.volunteers.filter(v => v.committee_id === c.id && v.status !== "archived").length;
+          const count = state.volunteers.filter(v => v.committee_id === c.id && window.AtharStore.isMember(v)).length;
           const percent = totalVolunteers > 0 ? Math.min(100, Math.round((count / totalVolunteers) * 100)) : 0;
           return `
                   <div>
@@ -1233,7 +1233,7 @@ const certTarget = Number(state.settings.certificate_ready_hours) || 50;
 
     document.getElementById("btn-dash-export").onclick = () => {
       const headers = ["ID", "Name", "Committee", "Status", "Total Hours"];
-      const rows = state.volunteers.map(v => {
+      const rows = state.volunteers.filter(v => window.AtharStore.isMember(v)).map(v => {
         const comm = state.committees.find(c => c.id === v.committee_id);
         const stats = window.AtharStore.getVolunteerStats(v.id);
         return [v.national_id, v.full_name, comm ? comm.name_en : "Unassigned", v.status, stats ? stats.totalHours : 0];

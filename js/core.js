@@ -649,7 +649,7 @@ window.AtharViews.showAttendanceScanStandalone) {
     }
 
     // ---- Live counts ----
-    const activeVolunteers = state.volunteers.filter(v => v.status !== "archived").length;
+    const activeVolunteers = state.volunteers.filter(v => window.AtharStore.isMember(v)).length;
     const pendingApplications = state.volunteers.filter(v => v.status === "pending").length;
     const activeCommittees = state.committees.filter(c => c.status === "active").length;
     const upcomingMeetings = state.meetings.filter(m => m.status === "scheduled" && (m.kind || "meeting") === "meeting").length;

@@ -250,7 +250,7 @@
     // Current form state (initialized from existing cert, or defaults)
     let targetVolId = volunteerId
       || (existingCert ? existingCert.volunteer_id : null)
-      || (state.volunteers[0] && state.volunteers[0].id)
+      || ((state.volunteers.find(v => window.AtharStore.isMember(v)) || {}).id)
       || null;
     let certLang = existingCert ? existingCert.language : (App.currentLang === "ar" ? "ar" : "en");
     let startDate = existingCert ? existingCert.period_start : "2025-01-01";
@@ -324,7 +324,7 @@
             <div class="form-field" style="margin-bottom:14px;">
               <label class="field-label">${t("volunteer_name")}</label>
               <select class="form-control" id="cert-vol-select" ${existingCert ? 'disabled' : ''}>
-                ${state.volunteers.filter(v => v.status !== 'archived').map(v => `
+                ${state.volunteers.filter(v => window.AtharStore.isMember(v)).map(v => `
                   <option value="${v.id}" ${v.id === targetVolId ? 'selected' : ''}>
                     ${escapeHtml(App.currentLang === 'ar' ? (v.full_name_ar || v.full_name) : v.full_name)}
                   </option>

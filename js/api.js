@@ -282,7 +282,22 @@ window.AtharAPI = (function () {
       create: async (p) => (await post("/meetings", p)).meeting,
       update: async (id, p) => (await patch(`/meetings/${id}`, p)).meeting,
       delete: (id) => del(`/meetings/${id}`),
-      getRoster: (id) => get(`/meetings/${id}/roster`),
+      // The roster only lists team members (active volunteers). Applicants,
+      // archived, suspended or withdrawn people are dropped, except where an
+      // attendance was really recorded for them (history stays intact).
+      getRoster: async (id) => {
+        const res = await get(`/meetings/${id}/roster`);
+        const store = window.AtharStore;
+        if (!res || !Array.isArray(res.roster) || !store || !store.getState) return res;
+        const byId = new Map((store.getState().volunteers || []).map((v) => [String(v.id), v]));
+        res.roster = res.roster.filter((r) => {
+          const v = byId.get(String(r.volunteerId || r.volunteer_id || (r.volunteer && r.volunteer.id)));
+          if (!v) return true;                       // not in this user's scope: leave as sent
+          if (store.isMember(v)) return true;
+          return !!r.saved && ["present", "late", "excused"].includes(r.status);
+        });
+        return res;
+      },
       getAttendanceQr: (id) => get(`/meetings/${id}/attendance-qr`),
       rsvps: (id) => get(`/meetings/${id}/rsvps`),
       rsvp: (id, response) => post(`/portal/meetings/${id}/rsvp`, { response }),

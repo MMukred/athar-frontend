@@ -21,7 +21,7 @@
     const st = window.AtharStore.getState();
     const active = new Set(st.certificates.filter(c => c.status === "draft" || c.status === "issued").map(c => c.volunteer_id));
     return st.volunteers
-      .filter(v => v.status !== "archived" && v.status !== "pending")
+      .filter(v => window.AtharStore.isMember(v))
       .filter(v => !commId || String(v.committee_id) === String(commId))
       .map(v => {
         const hrs = st.volunteer_hours
