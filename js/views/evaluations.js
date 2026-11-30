@@ -34,7 +34,7 @@
           <p class="view-subtitle">${window.AtharTx("Star-based evaluations across dynamic weighted criteria")}</p>
         </div>
         <div class="view-header-actions">
-          ${canCreate && state.volunteers.filter(v => v.status !== 'archived').length > 0 ? `
+          ${canCreate && state.volunteers.filter(v => window.AtharStore.isMember(v)).length > 0 ? `
             <button class="btn btn-secondary" id="btn-bulk-rating">
               ${ic("star", 14)} ${App.currentLang === 'ar' ? 'تقييم جماعي' : 'Bulk Rating'}
             </button>
@@ -104,7 +104,7 @@
     const bulkBtn = document.getElementById("btn-bulk-rating");
     if (bulkBtn) {
       bulkBtn.onclick = () => {
-        const ids = state.volunteers.filter(v => v.status !== "archived").map(v => v.id);
+        const ids = state.volunteers.filter(v => window.AtharStore.isMember(v)).map(v => v.id);
         if (!ids.length) { showToast("No active volunteers", "error"); return; }
         window.AtharModals.openBulkRatingModal(ids);
       };
@@ -117,7 +117,7 @@
   function renderNewEvaluationForm(container, preSelectedVolId) {
     const state = window.AtharStore.getState();
     const criteria = state.criteria.filter(c => c.is_active);
-    const activeVols = state.volunteers.filter(v => v.status !== "archived");
+    const activeVols = state.volunteers.filter(v => window.AtharStore.isMember(v));
 
     if (criteria.length === 0) {
       container.innerHTML = `

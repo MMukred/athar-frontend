@@ -14,7 +14,7 @@
 
     const state = window.AtharStore.getState();
     const isSuper = App.currentUser && App.currentUser.role === "super_admin";
-    const vols = (state.volunteers || []).filter(v => v.status !== "archived");
+    const vols = (state.volunteers || []).filter(v => window.AtharStore.isMember(v));
     const withEmail = vols.filter(v => v.email).length;
     const noEmail = vols.filter(v => !v.email).length;
     const portalReady = vols.filter(v => v.user_id).length;

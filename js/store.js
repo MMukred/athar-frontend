@@ -505,6 +505,13 @@ window.AtharStore = (function () {
   // ({ volunteer_id, status }) — used by the profile page, which
   // fetches fresh records from the API. Falls back to the cache.
   // ---------------------------------------------------------
+  // Only accepted, active volunteers are part of the team: they appear in
+  // rosters, pickers, totals and reports. Applicants (pending) live in
+  // "طلبات التطوع"; archived, suspended, withdrawn and completed volunteers
+  // only appear when the volunteers page is filtered to that status.
+  function isMember(v) { return !!v && v.status === "active"; }
+  function members() { return state.volunteers.filter(isMember); }
+
   function getVolunteerStats(volunteerId, attendanceOverride) {
     const hrs = state.volunteer_hours.filter((h) => h.volunteer_id === volunteerId);
     const approvedHours = hrs
@@ -576,6 +583,8 @@ window.AtharStore = (function () {
     refreshSettings,
     refreshAuditLogs,
     getVolunteerStats,
+    isMember,
+    members,
     generateUUID,
     save,
     logAudit,

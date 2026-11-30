@@ -21,7 +21,7 @@
 
   function scopedVolunteers() {
     const state = window.AtharStore.getState();
-    let vols = (state.volunteers || []).filter(v => v.status !== "archived");
+    let vols = (state.volunteers || []).filter(v => window.AtharStore.isMember(v));
     if (isHoc()) {
       const cid = hocCid();
       vols = cid ? vols.filter(v => v.committee_id === cid) : [];

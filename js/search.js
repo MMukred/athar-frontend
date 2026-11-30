@@ -53,7 +53,7 @@ window.AtharSearch = (function () {
     if (hasPermission("volunteers", "view")) {
       const found = state.volunteers
         .filter(function (v) {
-          return v.status !== "archived" &&
+          return window.AtharStore.isMember(v) &&
             matchAny(q, [v.full_name, v.full_name_ar, v.phone, v.whatsapp, v.national_id, v.email]);
         })
         .slice(0, MAX_PER_GROUP);

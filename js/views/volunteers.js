@@ -422,7 +422,7 @@
       filterComm = App.currentUser.committee_id;
       App.volFilterComm = filterComm;
     }
-    let filterStatus = App.volFilterStatus || "active";
+    let filterStatus = App.volFilterStatus === "pending" ? "active" : (App.volFilterStatus || "active");
     let filterSkill = App.volFilterSkill || "all";
     let filterGender = App.volFilterGender || "all";
     let filterAgeMin = App.volFilterAgeMin ?? "";
@@ -483,7 +483,7 @@
     };
     const isCertReady = (v) => approvedHoursOf(v) >= certTarget && !hasActiveCert(v);
     const followupCount = state.volunteers.filter(v => v.status === "active" && isIdle(v)).length;
-    const readyCount = state.volunteers.filter(v => v.status !== "archived" && isCertReady(v)).length;
+    const readyCount = state.volunteers.filter(v => window.AtharStore.isMember(v) && isCertReady(v)).length;
 
     // Lazy-load activity once if the store hasn't got it (e.g. older sessions).
     if (!state.activityLoaded && !App.__activityTried) {
@@ -498,7 +498,7 @@
     // Round 7: duplicate flags (marker + chip + filter)
     const dupGroups = buildDuplicateGroups(state.volunteers);
     const dupMark = dupMarkMap(dupGroups);
-    const dupFlaggedCount = state.volunteers.filter(v => v.status !== "archived" && dupMark.has(v.id)).length;
+    const dupFlaggedCount = state.volunteers.filter(v => v.status !== "archived" && v.status !== "pending" && dupMark.has(v.id)).length;
 
     const monthStart = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
     const joinedThisMonth = (v) => {
@@ -513,6 +513,8 @@
           if (v.status !== "archived") return false;
         } else {
           if (v.status === "archived") return false;
+          // Applicants are handled in "طلبات التطوع", never in the team list.
+          if (v.status === "pending") return false;
           if (filterStatus !== "all" && v.status !== filterStatus) return false;
         }
         if (filterComm !== "all" && v.committee_id !== filterComm) return false;
@@ -588,7 +590,7 @@
     const pagedVols = filtered.slice((page - 1) * perPage, page * perPage);
 
     const pendingCount = state.volunteers.filter(v => v.status === "pending").length;
-    const newMonthCount = state.volunteers.filter(v => v.status !== "archived" && joinedThisMonth(v)).length;
+    const newMonthCount = state.volunteers.filter(v => window.AtharStore.isMember(v) && joinedThisMonth(v)).length;
     const chip = (key, label, count, active) =>
       `<button type="button" class="quick-chip ${active ? 'active' : ''}" data-chip="${key}">${label}${count != null ? ` <span class="qc-count">${count}</span>` : ''}</button>`;
     const sortBtnTitle = (f) => sortField === f
@@ -640,7 +642,6 @@
           </select>
           <select id="vol-filter-status" class="form-control">
             <option value="all">${t("all_statuses")}</option>
-            <option value="pending" ${filterStatus === 'pending' ? 'selected' : ''}>${t("pending")}</option>
             <option value="active" ${filterStatus === 'active' ? 'selected' : ''}>${t("active")}</option>
             <option value="suspended" ${filterStatus === 'suspended' ? 'selected' : ''}>${t("suspended")}</option>
             <option value="withdrawn" ${filterStatus === 'withdrawn' ? 'selected' : ''}>${t("withdrawn")}</option>
@@ -675,7 +676,7 @@
 
       <div class="quick-chips">
         ${chip("all", t("all"), null, filterStatus === "all" && !filterNewMonth && !filterFollowup && !filterReady && !filterDup)}
-        ${chip("pending", t("pending"), pendingCount, filterStatus === "pending" && !filterNewMonth && !filterFollowup && !filterReady && !filterDup)}
+        ${pendingCount && hasPermission("volunteers", "edit") ? chip("applications", App.currentLang === "ar" ? "طلبات التطوع" : "Applications", pendingCount, false) : ""}
         ${chip("active", t("active"), null, filterStatus === "active" && !filterNewMonth && !filterFollowup && !filterReady && !filterDup)}
         ${chip("new", t("new_this_month"), newMonthCount, filterNewMonth && !filterFollowup && !filterReady && !filterDup)}
         ${chip("followup", t("needs_followup"), followupCount, filterFollowup)}
@@ -934,6 +935,7 @@
     container.querySelectorAll(".quick-chip").forEach(el => {
       el.onclick = () => {
         const key = el.getAttribute("data-chip");
+        if (key === "applications") { window.AtharCore.navigateTo("applications"); return; }
         App.volFilterNew = key === "new";
         App.volFilterFollowup = key === "followup";
         App.volFilterReady = key === "ready";
