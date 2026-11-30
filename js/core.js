@@ -40,6 +40,7 @@ window.AtharCore = (function () {
     "volunteer-profile": "volunteerProfile",
     "committees": "committees",
     "committee-detail": "committeeDetail",
+    "committee-pair": "committeePair",
     "meetings": "meetings",
     "events": "events",
     "meeting-detail": "meetingDetail",
@@ -522,6 +523,7 @@ window.AtharCore = (function () {
     "volunteer-profile": "volunteers",
     committees: "committees",
     "committee-detail": "committees",
+    "committee-pair": "committees",
     meetings: "meetings",
     events: "meetings",
     "meeting-detail": "attendance",
@@ -726,7 +728,7 @@ window.AtharViews.showAttendanceScanStandalone) {
       accessibleItems.forEach(item => {
         const isActive = (App.currentView === item.id) ||
           (item.id === "volunteers" && App.currentView === "volunteer-profile") ||
-          (item.id === "committees" && App.currentView === "committee-detail") ||
+          (item.id === "committees" && (App.currentView === "committee-detail" || App.currentView === "committee-pair")) ||
           (item.id === "meetings" && (App.currentView === "meeting-detail" || App.currentView === "events")) ||
           (item.id === "evaluations" && App.currentView === "evaluation-criteria") ||
           (item.id === "certificates" && (App.currentView === "generate-certificate" || App.currentView === "public-verify"));

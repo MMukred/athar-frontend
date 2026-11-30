@@ -120,23 +120,24 @@
       const desc = sample ? (App.currentLang === 'ar' ? (sample.description_ar || '') : (sample.description_en || '')) : '';
       const femaleId = g.female ? g.female.id : '';
       const maleId = g.male ? g.male.id : '';
-      const femaleLabel = App.currentLang === 'ar' ? 'أنثى' : 'Female';
-      const maleLabel = App.currentLang === 'ar' ? 'ذكر' : 'Male';
+      const myCid = (App.currentUser && App.currentUser.role === 'committee_leader') ? (App.currentUser.committee_id || (App.currentUser.committee && App.currentUser.committee.id) || '') : '';
+      const ownId = myCid && g.items.some(c => String(c.id) === String(myCid)) ? myCid : '';
 
       return `
-              <div class="committee-card" style="${isArchived ? 'opacity:0.7;border-style:dashed;' : 'cursor:pointer;'}">
+              <div class="committee-card" data-pair-open="${maleId || femaleId}" data-single="${!g.male && !g.female && g.items[0] ? escapeHtml(g.items[0].id) : ''}" data-own="${escapeHtml(ownId)}" tabindex="0" role="button" style="${isArchived ? 'opacity:0.7;border-style:dashed;' : 'cursor:pointer;'}">
                 <div>
                   <div class="committee-card-header">
                     <div class="committee-card-title">${escapeHtml(App.currentLang === 'ar' ? titleAr : titleEn)}</div>
                     <span class="badge ${isArchived ? 'badge-neutral' : 'badge-success'}">${t(isArchived ? 'archived' : 'active')}</span>
                   </div>
-                  <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-secondary btn-sm" ${femaleId ? '' : 'disabled'} onclick="event.stopPropagation(); if('${femaleId}') window.AtharApp.navigateTo('committee-detail', {id:'${femaleId}'})">
-                      ${femaleLabel}
-                    </button>
-                    <button type="button" class="btn btn-secondary btn-sm" ${maleId ? '' : 'disabled'} onclick="event.stopPropagation(); if('${maleId}') window.AtharApp.navigateTo('committee-detail', {id:'${maleId}'})">
-                      ${maleLabel}
-                    </button>
+                  <div class="cc-halves">
+                    ${(g.male || g.female ? [['male', g.male], ['female', g.female]].filter(([gk]) => !window.AtharStore.scopedGender() || gk === window.AtharStore.scopedGender()) : [['all', g.items[0]]]).map(([gk, half]) => `
+                      <div class="cc-half cc-${gk} ${half ? '' : 'is-missing'}">
+                        <span class="cc-half-title">${gk === 'male' ? (App.currentLang === 'ar' ? 'رجال' : 'Men') : gk === 'female' ? (App.currentLang === 'ar' ? 'نساء' : 'Women') : (App.currentLang === 'ar' ? 'الأعضاء' : 'Members')}</span>
+                        ${half ? `
+                          <span class="cc-half-lead">${ic("star", 11)} ${half.leader ? escapeHtml(memberName(half.leader)) : (App.currentLang === 'ar' ? 'بدون رئيس' : 'No lead')}</span>
+                          <span class="cc-half-count num-ltr">${countIn(half)} ${App.currentLang === 'ar' ? 'عضو' : 'members'}</span>` : `<span class="cc-half-count">—</span>`}
+                      </div>`).join('')}
                   </div>
                   <p class="committee-card-desc">${escapeHtml(desc)}</p>
                 </div>
@@ -208,6 +209,21 @@
         </div>
       `}
     `;
+
+    // Paired committee cards: admins open the men/women view, a committee lead opens their own half.
+    container.querySelectorAll(".committee-card[data-pair-open]").forEach(card => {
+      const open = () => {
+        const isAdmin = App.currentUser && (App.currentUser.role === "super_admin" || App.currentUser.role === "trusted_admin");
+        const own = card.getAttribute("data-own");
+        const single = card.getAttribute("data-single");
+        if (single) { window.AtharApp.navigateTo("committee-detail", { id: single }); return; }
+        if (!isAdmin && own) { window.AtharApp.navigateTo("committee-detail", { id: own }); return; }
+        const id = card.getAttribute("data-pair-open");
+        if (id) window.AtharApp.navigateTo(isAdmin ? "committee-pair" : "committee-detail", { id });
+      };
+      card.onclick = open;
+      card.onkeydown = (e) => { if (e.key === "Enter") open(); };
+    });
 
     // Status filter
     const filterSel = document.getElementById("comm-filter-status");

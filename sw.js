@@ -3,7 +3,7 @@
  * installed app opens instantly. API calls always go to the network and are
  * never cached. Bump VERSION on every release so phones pick up new files.
  */
-const VERSION = "athar-v2026-11-30";
+const VERSION = "athar-v2026-11-30b";
 const SHELL = [
   "./",
   "index.html",
@@ -31,6 +31,8 @@ const SHELL = [
   "js/ui-enhance.js",
   "js/absence-alert.js",
   "js/rsvp.js",
+  "js/committee-pairs.js",
+  "js/views/committee-pair.js",
   "js/mobile-nav.js",
   "js/profile-edit.js",
   "js/views/attendance-qr.js",

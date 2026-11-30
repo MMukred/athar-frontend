@@ -292,7 +292,9 @@ window.AtharAPI = (function () {
         const byId = new Map((store.getState().volunteers || []).map((v) => [String(v.id), v]));
         res.roster = res.roster.filter((r) => {
           const v = byId.get(String(r.volunteerId || r.volunteer_id || (r.volunteer && r.volunteer.id)));
-          if (!v) return true;                       // not in this user's scope: leave as sent
+          // Not in this user's list: a gender-scoped committee lead never sees
+          // the other side; everyone else keeps the row as the server sent it.
+          if (!v) return !(store.isScopedLeader && store.isScopedLeader());
           if (store.isMember(v)) return true;
           return !!r.saved && ["present", "late", "excused"].includes(r.status);
         });

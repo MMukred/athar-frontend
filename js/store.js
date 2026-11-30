@@ -303,6 +303,33 @@ window.AtharStore = (function () {
   // ---------------------------------------------------------
   // Load all data from API
   // ---------------------------------------------------------
+  // Committee leads only see members of their own gender: a women's lead sees
+  // the women, a men's lead sees the men (volunteers with no gender recorded
+  // stay visible). Hours, evaluations and certificates follow the same scope.
+  function leaderGender() {
+    const core = window.AtharCore;
+    const u = core && core.App && core.App.currentUser;
+    if (!u || u.role !== "committee_leader") return null;
+    if (u.gender === "male" || u.gender === "female") return u.gender;
+    const me = state.volunteers.find((v) => (u.volunteer_id && String(v.id) === String(u.volunteer_id)) ||
+      (u.email && v.email && String(v.email).toLowerCase() === String(u.email).toLowerCase()));
+    if (me && (me.gender === "male" || me.gender === "female")) return me.gender;
+    const cid = u.committee_id || (u.committee && u.committee.id);
+    const c = state.committees.find((x) => String(x.id) === String(cid));
+    return c && (c.gender === "male" || c.gender === "female") ? c.gender : null;
+  }
+  function applyLeaderScope() {
+    const g = leaderGender();
+    if (!g) return;
+    state.volunteers = state.volunteers.filter((v) => !v.gender || v.gender === g);
+    const ids = new Set(state.volunteers.map((v) => String(v.id)));
+    const keep = (x) => !x.volunteer_id || ids.has(String(x.volunteer_id));
+    state.volunteer_hours = state.volunteer_hours.filter(keep);
+    state.evaluations = state.evaluations.filter(keep);
+    state.certificates = state.certificates.filter(keep);
+  }
+  function isScopedLeader() { return !!leaderGender(); }
+
   async function loadAll() {
     if (!window.AtharAPI || !window.AtharAPI.hasSession()) {
       console.warn("[Store] No API session");
@@ -340,6 +367,7 @@ window.AtharStore = (function () {
 
     if (volsR.status === "fulfilled" && volsR.value?.items) {
       state.volunteers = volsR.value.items.map(adaptVolunteer);
+      applyLeaderScope();
     }
     if (commR.status === "fulfilled" && commR.value?.items) {
       state.committees = commR.value.items.map(adaptCommittee);
@@ -349,15 +377,18 @@ window.AtharStore = (function () {
     }
     if (hrsR.status === "fulfilled" && hrsR.value?.items) {
       state.volunteer_hours = hrsR.value.items.map(adaptHours);
+      applyLeaderScope();
     }
     if (critR.status === "fulfilled" && Array.isArray(critR.value)) {
       state.criteria = critR.value.map(adaptCriterion);
     }
     if (evalR.status === "fulfilled" && evalR.value?.items) {
       state.evaluations = evalR.value.items.map(adaptEvaluation);
+      applyLeaderScope();
     }
     if (certR.status === "fulfilled" && certR.value?.items) {
       state.certificates = certR.value.items.map(adaptCertificate);
+      applyLeaderScope();
     }
     if (setR.status === "fulfilled" && Array.isArray(setR.value)) {
       const obj = {};
@@ -407,6 +438,7 @@ window.AtharStore = (function () {
     if (_u && _u.must_change_password) return;
     const r = await fetchAllPages(window.AtharAPI.volunteers.list, { limit: 100, includeArchived: true });
     state.volunteers = (r.items || []).map(adaptVolunteer);
+    applyLeaderScope();
   }
 
   // Latest hours + attendance date per volunteer (server-aggregated).
@@ -450,6 +482,7 @@ window.AtharStore = (function () {
     if (_u && _u.must_change_password) return;
     const r = await fetchAllPages(window.AtharAPI.hours.list, { limit: 100 });
     state.volunteer_hours = (r.items || []).map(adaptHours);
+    applyLeaderScope();
   }
   async function refreshCriteria() {
     if (!window.AtharAPI?.hasSession()) return;
@@ -464,6 +497,7 @@ window.AtharStore = (function () {
     if (_u && _u.must_change_password) return;
     const r = await fetchAllPages(window.AtharAPI.evaluations.list, { limit: 100 });
     state.evaluations = (r.items || []).map(adaptEvaluation);
+    applyLeaderScope();
   }
   async function refreshCertificates() {
     if (!window.AtharAPI?.hasSession()) return;
@@ -471,6 +505,7 @@ window.AtharStore = (function () {
     if (_u && _u.must_change_password) return;
     const r = await fetchAllPages(window.AtharAPI.certificates.list, { limit: 100 });
     state.certificates = (r.items || []).map(adaptCertificate);
+    applyLeaderScope();
   }
   async function refreshSettings() {
     if (!window.AtharAPI?.hasSession()) return state.settings;
@@ -585,6 +620,8 @@ window.AtharStore = (function () {
     getVolunteerStats,
     isMember,
     members,
+    isScopedLeader,
+    scopedGender: leaderGender,
     generateUUID,
     save,
     logAudit,

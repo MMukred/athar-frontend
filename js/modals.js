@@ -42,7 +42,7 @@ window.AtharModals = (function () {
   // =========================================================
   // 1. Add / Edit Volunteer
   // =========================================================
-  function openAddVolunteerSlideover(volunteerId) {
+  function openAddVolunteerSlideover(volunteerId, presetCommitteeId) {
     volunteerId = volunteerId || null;
     const state = window.AtharStore.getState();
     const existing = volunteerId ? state.volunteers.find(v => v.id === volunteerId) : null;
@@ -143,7 +143,7 @@ window.AtharModals = (function () {
                   <label class="field-label">${t("committee")}</label>
                   <select id="vol-comm" class="form-control">
                     <option value="">—</option>
-                    ${state.committees.filter(c => c.status !== 'archived' && (!isHoc || c.id === hocCid)).map(c => `<option value="${c.id}" ${existing && existing.committee_id === c.id ? 'selected' : ''}>${escapeHtml(App.currentLang === 'ar' ? c.name_ar : c.name_en)}</option>`).join('')}
+                    ${(!isHoc && window.AtharPairs) ? window.AtharPairs.optionsHtml(existing ? existing.committee_id : (presetCommitteeId || null), { filter: c => c.status !== 'archived' }) : state.committees.filter(c => c.status !== 'archived' && (!isHoc || c.id === hocCid)).map(c => `<option value="${c.id}" ${existing && existing.committee_id === c.id ? 'selected' : ''}>${escapeHtml(App.currentLang === 'ar' ? c.name_ar : c.name_en)}</option>`).join('')}
                   </select>
                 </div>
                 <div class="form-field">
@@ -321,7 +321,7 @@ window.AtharModals = (function () {
               <div class="form-field">
                 <label class="field-label">${t("to_committee")} <span class="required-asterisk">*</span></label>
                 <select id="tr-comm" class="form-control" required>
-                  ${state.committees.filter(c => c.id !== vol.committee_id).map(c => `<option value="${c.id}">${escapeHtml(App.currentLang === 'ar' ? c.name_ar : c.name_en)}</option>`).join('')}
+                  ${window.AtharPairs ? window.AtharPairs.optionsHtml(null, { filter: c => c.status === 'active' && !((window.AtharPairs.pairOf(vol.committee_id) || { items: [] }).items.some(x => x.id === c.id)) }) : state.committees.filter(c => c.id !== vol.committee_id).map(c => `<option value="${c.id}">${escapeHtml(App.currentLang === 'ar' ? c.name_ar : c.name_en)}</option>`).join('')}
                 </select>
               </div>
               <div class="form-field">
@@ -1850,7 +1850,7 @@ window.AtharModals = (function () {
               <div class="form-field">
                 <label class="field-label">${t("to_committee")} <span class="required-asterisk">*</span></label>
                 <select id="bt-comm" class="form-control" required>
-                  ${activeCommittees.map((c) => `<option value="${c.id}">${escapeHtml(App.currentLang === "ar" ? c.name_ar : c.name_en)}</option>`).join("")}
+                  ${window.AtharPairs ? window.AtharPairs.optionsHtml(null) : activeCommittees.map((c) => `<option value="${c.id}">${escapeHtml(App.currentLang === "ar" ? c.name_ar : c.name_en)}</option>`).join("")}
                 </select>
               </div>
               <div class="form-field">

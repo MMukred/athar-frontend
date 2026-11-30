@@ -185,8 +185,23 @@
       </div>`;
   }
 
-  function headCardHtml(committee) {
-    const head = committee && committee.head;
+  // The volunteer sees the head of their own side: the men's lead for men,
+  // the women's lead for women.
+  function headForGender(committee, gender) {
+    if (!committee) return null;
+    const head = committee.head || null;
+    if (gender !== "male" && gender !== "female") return head;
+    const cands = [head].concat(committee.heads || [],
+      committee.leader ? [Object.assign({ isMainLeader: true }, committee.leader)] : [],
+      (committee.coLeaders || committee.co_leaders || []).map((c) => Object.assign({ isMainLeader: false }, c))).filter(Boolean);
+    const match = cands.find((c) => c.gender === gender);
+    if (match) return match;
+    if (head && head.gender && head.gender !== gender) return null;
+    return head;
+  }
+
+  function headCardHtml(committee, gender) {
+    const head = headForGender(committee, gender);
     if (!head) {
       return `
         <div class="portal-empty portal-empty-compact">
@@ -197,9 +212,10 @@
     const name = App.currentLang === "ar"
       ? (head.fullNameAr || head.fullName)
       : (head.fullName || head.fullNameAr);
-    const role = head.isMainLeader
-      ? L("رئيس اللجنة", "Committee head")
-      : L("نائب رئيس اللجنة", "Co-leader");
+    const fem = head.gender === "female";
+    const role = head.isMainLeader !== false
+      ? (fem ? L("رئيسة اللجنة", "Committee head") : L("رئيس اللجنة", "Committee head"))
+      : (fem ? L("نائبة رئيس اللجنة", "Co-leader") : L("نائب رئيس اللجنة", "Co-leader"));
     const phone = head.whatsapp || head.phone || "";
     const waDigits = String(phone).replace(/[^\d]/g, "");
     return `
@@ -409,9 +425,9 @@
         <aside class="portal-side-col">
           <section class="card portal-head-card">
             <div class="card-header">
-              <div class="card-title">${ic("user", 18)} ${L("رئيس لجنتي", "My committee head")}</div>
+              <div class="card-title">${ic("user", 18)} ${v.gender === "female" ? L("رئيسة لجنتي", "My committee head") : L("رئيس لجنتي", "My committee head")}</div>
             </div>
-            ${headCardHtml(committee)}
+            ${headCardHtml(committee, v.gender)}
             ${committee ? `<div class="portal-head-committee">${ic("building", 13)} ${escapeHtml(committeeName)}</div>` : ""}
           </section>
 
