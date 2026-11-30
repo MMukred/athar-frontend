@@ -37,7 +37,7 @@
   }
   function welcomeMessage(v, comm) {
     const first = (nameOf(v) || "").split(" ")[0];
-    const cn = comm ? commName(comm) : "";
+    const cn = comm ? (window.AtharPairs ? window.AtharPairs.base(commName(comm)) : commName(comm)) : "";
     return App.currentLang === "ar"
       ? `أهلاً ${first} 🌿\nيسعدنا إبلاغك بقبولك متطوعاً في أكاديمية أثر${cn ? ` ضمن لجنة «${cn}»` : ""}.\nسنتواصل معك قريباً بتفاصيل اللقاء الأول.\nأنتَ أثرٌ طيّبٌ أينما حللت.`
       : `Hi ${first} 🌿\nWe're happy to let you know you've been accepted as a volunteer at Athar Academy${cn ? ` in the "${cn}" committee` : ""}.\nWe'll be in touch soon with details of the first meeting.`;
@@ -164,7 +164,7 @@
   function openAcceptModal(v, committees, container) {
     const mc = document.getElementById("modal-container");
     if (!mc) return;
-    const opts = committees.map(c => `<option value="${escapeHtml(c.id)}" ${c.id === v.committee_id ? "selected" : ""}>${escapeHtml(commName(c))}</option>`).join("");
+    const opts = window.AtharPairs ? window.AtharPairs.optionsHtml(v.committee_id) : committees.map(c => `<option value="${escapeHtml(c.id)}" ${c.id === v.committee_id ? "selected" : ""}>${escapeHtml(commName(c))}</option>`).join("");
     mc.innerHTML = `
       <div class="overlay-backdrop" id="app-accept-backdrop">
         <div class="modal-dialog" style="max-width:460px;">
@@ -210,7 +210,8 @@
         window.AtharCore.celebrate(1200);
         showToast(L("تم قبول المتطوع", "Volunteer accepted"), "success");
         if (waWin) {
-          const comm = commId ? window.AtharStore.getState().committees.find(c => String(c.id) === String(commId)) : null;
+          const realId = commId && window.AtharPairs ? window.AtharPairs.forGender(commId, v.gender) : commId;
+          const comm = realId ? window.AtharStore.getState().committees.find(c => String(c.id) === String(realId)) : null;
           waWin.location.href = `https://wa.me/${waDigits(v)}?text=${encodeURIComponent(welcomeMessage(v, comm))}`;
         }
         window.AtharCore.renderSidebar && window.AtharCore.renderSidebar();
