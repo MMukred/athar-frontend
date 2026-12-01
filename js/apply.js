@@ -27,6 +27,44 @@
   function checkedBoxes(sel) { return Array.from(document.querySelectorAll(sel + " input[type='checkbox']:checked")).map(cb => cb.value); }
 
   const form = document.getElementById("apply-form");
+
+  function ageFromDob(iso) {
+    if (!iso) return null;
+    const d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return null;
+    const now = new Date();
+    let a = now.getFullYear() - d.getFullYear();
+    const m = now.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < d.getDate())) a--;
+    return a;
+  }
+  const dobEl = document.getElementById("f-dob");
+  if (dobEl) {
+    const t = new Date();
+    dobEl.max = `${t.getFullYear() - 10}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    dobEl.min = `${t.getFullYear() - 100}-01-01`;
+  }
+
+  // ---- Volunteer terms & conditions sheet ----
+  (function termsSheet() {
+    const sheet = document.getElementById("terms-sheet");
+    const body = document.getElementById("terms-body");
+    const T = window.AtharTerms;
+    if (!sheet || !body || !T) return;
+    const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let n = 0;
+    body.innerHTML = `<p class="terms-intro">${esc(T.intro.ar)}<br><em>${esc(T.intro.en)}</em></p>` +
+      T.sections.map((sec) => `<h3>${esc(sec.title.ar)} <small>${esc(sec.title.en)}</small></h3><ol start="${n + 1}">` +
+        sec.items.map((it) => { n++; return `<li>${esc(it.ar)}<em>${esc(it.en)}</em></li>`; }).join("") + "</ol>").join("");
+    const open = () => { sheet.hidden = false; document.body.style.overflow = "hidden"; };
+    const close = () => { sheet.hidden = true; document.body.style.overflow = ""; };
+    const btn = document.getElementById("open-terms");
+    if (btn) btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); open(); });
+    document.getElementById("terms-close").onclick = close;
+    sheet.addEventListener("click", (e) => { if (e.target === sheet) close(); });
+    document.getElementById("terms-accept").onclick = () => { const c = document.getElementById("f-terms"); if (c) c.checked = true; close(); };
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) close(); });
+  })();
   if (!form) return;
 
   // Toggle "Other:" free-text inputs
@@ -80,7 +118,8 @@
     clearError();
 
     const fullName = val("f-fullName");
-    const age = val("f-age");
+    const dob = val("f-dob");
+    const age = ageFromDob(dob);
     const gender = checked("gender");
     const phone = val("f-phone");
     const email = val("f-email");
@@ -103,10 +142,12 @@
     const transportation = checked("transport");
     const transportOther = val("f-transportOther");
     const suggestions = val("f-suggestions");
-    const pledge = checked("pledge");
+    const termsEl = document.getElementById("f-terms");
+    const pledge = termsEl && termsEl.checked ? "agree" : "";
 
     if (fullName.length < 2) { showError("يرجى كتابة الاسم الرباعي. / Please enter your full name."); return; }
-    if (!age || isNaN(Number(age))) { showError("يرجى كتابة العمر. / Please enter your age."); return; }
+    if (!dob) { showError("يرجى إدخال تاريخ الميلاد. / Please enter your date of birth."); return; }
+    if (age === null || age < 10 || age > 100) { showError("تاريخ الميلاد غير صحيح. / Please check your date of birth."); return; }
     if (!gender) { showError("يرجى اختيار الجنس. / Please select your gender."); return; }
     if (!phone) { showError("يرجى كتابة رقم الهاتف. / Please enter your phone number."); return; }
     if (!email) { showError("يرجى كتابة البريد الإلكتروني. / Please enter your email."); return; }
@@ -122,11 +163,11 @@
     if (!restrictions) { showError("يرجى الإجابة عن سؤال القيود والالتزامات. / Please answer the restrictions question."); return; }
     if (!transportation) { showError("يرجى الإجابة عن سؤال المواصلات. / Please answer the transportation question."); return; }
     if (!suggestions) { showError("يرجى كتابة اقتراحاتك أو ملاحظاتك. / Please enter your suggestions or comments."); return; }
-    if (!pledge) { showError("يرجى الموافقة على الإقرار. / Please accept the pledge."); return; }
+    if (!pledge) { showError("يرجى الموافقة على الشروط والأحكام للمتطوعين. / Please accept the volunteer terms & conditions."); return; }
 
     const consentEl = document.getElementById("f-consent");
     const consentChecked = !!(consentEl && consentEl.checked);
-    if (!consentChecked) { showError("يجب الموافقة على التعهد بصحة المعلومات. / You must accept the privacy consent."); return; }
+    if (!consentChecked) { showError("يرجى التعهد بصحة المعلومات. / Please confirm the information is accurate."); return; }
 
     const skills = skillsChecked.filter(v => v !== "other");
     if (skillsChecked.includes("other") && skillsOther) skills.push(skillsOther);
@@ -134,6 +175,8 @@
     const payload = {
       fullName,
       age: Number(age),
+      dob,                                   // stored once the server accepts it; age is derived from it
+      termsVersion: (window.AtharTerms && window.AtharTerms.version) || null,
       gender,
       phone,
       email,

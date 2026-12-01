@@ -61,7 +61,7 @@
     const row = (label, value) => value ? `<div class="app-field"><span>${label}</span><b>${value}</b></div>` : "";
 
     const cards = list.map(v => {
-      const age = ageOf(v);
+      const age = ageOf(v) || (window.AtharAnswers ? window.AtharAnswers.collect(v).values.age : null);
       const skills = (v.skills || []).map(s => `<span class="app-chip">${escapeHtml(s)}</span>`).join("");
       const comm = v.committee_id ? state.committees.find(c => c.id === v.committee_id) : null;
       const applied = v.created_at || v.join_date;
@@ -83,12 +83,10 @@
             ${row(L("العمر", "Age"), age ? `<span class="num-ltr">${age}</span>` : "")}
             ${row(L("الجنس", "Gender"), escapeHtml(genderLabel(v.gender)))}
             ${row(L("الجوال", "Phone"), (v.phone || v.whatsapp) ? `<span class="num-ltr" dir="ltr">${escapeHtml(v.phone || v.whatsapp)}</span>` : "")}
-            ${row(L("البريد", "Email"), v.email ? `<span dir="ltr">${escapeHtml(v.email)}</span>` : "")}
             ${row(L("الجنسية", "Nationality"), escapeHtml(v.nationality || ""))}
-            ${row(L("المستوى الدراسي", "Study level"), escapeHtml(v.study_level || ""))}
           </div>
           ${skills ? `<div class="app-skills">${skills}</div>` : ""}
-          ${v.notes ? `<details class="app-notes"><summary>${L("إجابات وملاحظات الطلب", "Application answers & notes")}</summary><pre>${escapeHtml(v.notes)}</pre></details>` : ""}
+          ${window.AtharAnswers ? `<details class="app-answers"><summary>${ic("file_text", 14)} ${L("عرض الطلب كاملاً", "View full application")}</summary>${window.AtharAnswers.html(v, { skip: ["gender", "phone", "nationality", "skills"] })}</details>` : (v.notes ? `<details class="app-notes"><summary>${L("إجابات وملاحظات الطلب", "Application answers & notes")}</summary><pre>${escapeHtml(v.notes)}</pre></details>` : "")}
           <footer class="app-card-actions">
             ${canEdit ? `<button class="btn btn-primary btn-sm" data-act="accept">${ic("user_check", 15)} ${L("قبول", "Accept")}</button>` : ""}
             <button class="btn btn-secondary btn-sm" data-act="profile">${ic("eye", 15)} ${L("الملف الكامل", "Full profile")}</button>
