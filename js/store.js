@@ -76,6 +76,8 @@ window.AtharStore = (function () {
       committee_id: v.committeeId,
       join_date: iso(v.joinDate),
       notes: v.notes,
+      application: v.application || v.applicationAnswers || v.answers || null,
+      _raw: v,
       user_id: v.userId || v.user_id || null,
       created_at: v.createdAt,
       archived_at: v.archivedAt,

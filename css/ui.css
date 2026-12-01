@@ -520,3 +520,24 @@ body.qr-scanner-open { overflow: hidden; }
 .cc-all{grid-column:1/-1;background:var(--neutral-50,#F7F3EA)}
 [data-theme="dark"] .cc-all{background:rgba(255,255,255,.05)}
 .cc-halves > .cc-half:only-child{grid-column:1/-1}
+
+/* ===== Application answers (applications page + profile) ===== */
+.ans-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ans-sec{border:1px solid var(--border,var(--neutral-200));border-radius:12px;padding:12px 14px;background:var(--surface,#fff)}
+.ans-sec h4{margin:0 0 8px;font-size:13.5px;font-weight:800;color:var(--neutral-900);display:flex;gap:6px;align-items:center;padding-bottom:8px;border-bottom:1px dashed var(--neutral-200)}
+.ans-sec h4 svg{color:var(--accent,#C29E1A)}
+.ans-sec dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.ans-row{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ans-row.is-long{grid-column:1/-1}
+.ans-row dt{font-size:11.5px;color:var(--neutral-500);font-weight:600}
+.ans-row dd{margin:0;font-size:13.5px;font-weight:600;color:var(--neutral-800);line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.ans-row dd .app-chip{display:inline-block;margin:2px 0}
+.ans-commitment{border-inline-start:3px solid #2D5490}
+.ans-pledge{border-inline-start:3px solid #C29E1A}
+.ans-notes .ans-row dd{font-weight:500}
+.ans-empty{font-size:13px;color:var(--neutral-500)}
+.app-answers summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--primary,#1D2B46);display:inline-flex;gap:6px;align-items:center;padding:6px 0}
+[data-theme="dark"] .app-answers summary{color:#E9DDB4}
+.app-answers[open] summary{margin-bottom:10px}
+.app-answers .ans-sections{grid-template-columns:1fr}
+[data-theme="dark"] .ans-sec{background:rgba(255,255,255,.03)}

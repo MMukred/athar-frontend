@@ -48,8 +48,8 @@
           <input type="text" id="f-fullName" class="form-control" required>
         </div>
         <div class="field">
-          <label>العمر / AGE <span class="req">*</span></label>
-          <input type="number" id="f-age" class="form-control" min="10" max="100" required>
+          <label for="f-dob">تاريخ الميلاد / DATE OF BIRTH <span class="req">*</span></label>
+          <input type="date" id="f-dob" class="form-control" required max="" dir="ltr">
         </div>
         <div class="field">
           <label>الجنس / GENDER <span class="req">*</span></label>
@@ -143,7 +143,8 @@
         </div>
         <h2 class="apply-section full"><span>الالتزام والتوفر</span><small>Commitment</small></h2>
         <div class="field">
-          <label>الالتزام بفترة الإعداد؟ / Commit to preparation period? <span class="req">*</span></label>
+          <label>هل تلتزم بحضور البرامج وفترة الإعداد لها؟ / Will you commit to attending the programs and their preparation period? <span class="req">*</span></label>
+          <p class="field-hint">تسبق كل برنامج فترة إعداد وتجهيز، ونحتاج التزامك بحضورها كاملة. / Each program has a preparation period before it; we need you to attend it in full.</p>
           <div class="radio-group">
             <label><input type="radio" name="commitPrep" value="yes" required> نعم / YES</label>
             <label><input type="radio" name="commitPrep" value="no"> لا / NO</label>
@@ -152,16 +153,16 @@
           <input type="text" id="f-commitPrepOther" class="form-control" placeholder="حدّد / Specify" style="margin-top:6px; display:none;">
         </div>
         <div class="field">
-          <label>قيود/التزامات تؤثر على الحضور؟ / Restrictions affecting attendance? <span class="req">*</span></label>
+          <label>هل لديك أي قيود أو التزامات قد تؤثر على حضورك؟ / Do you have any restrictions or commitments that may affect your attendance? <span class="req">*</span></label>
           <div class="radio-group">
             <label><input type="radio" name="restrictions" value="yes" required> نعم / YES</label>
             <label><input type="radio" name="restrictions" value="no"> لا / NO</label>
             <label><input type="radio" name="restrictions" value="other"> أخرى / Other</label>
           </div>
-          <textarea id="f-restrictionsDetail" class="form-control" rows="2" placeholder="التفاصيل / Details" style="margin-top:6px; display:none;"></textarea>
+          <textarea id="f-restrictionsDetail" class="form-control" rows="2" placeholder="اذكرها باختصار (مثل: دراسة، عمل، سفر) / Briefly describe them (e.g. study, work, travel)" style="margin-top:6px; display:none;"></textarea>
         </div>
         <div class="field">
-          <label>وسيلة مواصلات؟ / Do you have transportation? <span class="req">*</span></label>
+          <label>هل لديك وسيلة مواصلات؟ / Do you have transportation? <span class="req">*</span></label>
           <div class="radio-group">
             <label><input type="radio" name="transport" value="yes" required> نعم / YES</label>
             <label><input type="radio" name="transport" value="no"> لا / NO</label>
@@ -173,18 +174,15 @@
           <label>اقتراحات أو ملاحظات / Any suggestions or comments? <span class="req">*</span></label>
           <textarea id="f-suggestions" class="form-control" rows="3" required></textarea>
         </div>
-        <h2 class="apply-section full"><span>الإقرار</span><small>Pledge</small></h2>
-        <div class="field full">
-          <label>إقرار / Pledge <span class="req">*</span></label>
-          <div class="radio-group">
-            <label><input type="radio" name="pledge" value="agree" required> أوافق / I Agree</label>
-            <label><input type="radio" name="pledge" value="other"> أخرى / Other</label>
-          </div>
-        </div>
-        <div class="field full">
+        <h2 class="apply-section full"><span>الإقرار والموافقة</span><small>Declaration &amp; agreement</small></h2>
+        <div class="field full pledge-box">
           <label class="consent-label">
             <input type="checkbox" id="f-consent" required>
-            <span>أتعهد بصحة المعلومات المدخلة والالتزام بأنظمة وتعليمات أكاديمية أثر في حال قبولي كمتطوع. / I pledge the information is accurate and agree to comply with Athar Academy rules if accepted.</span>
+            <span><strong>أتعهد بصحة المعلومات</strong> المدخلة في هذا النموذج، وأعلم أن أي معلومة غير صحيحة قد تؤدي إلى رفض الطلب. <em>I confirm that the information I provided is accurate.</em></span>
+          </label>
+          <label class="consent-label">
+            <input type="checkbox" id="f-terms" required>
+            <span><strong>أوافق على <button type="button" class="terms-link" id="open-terms">الشروط والأحكام للمتطوعين</button></strong> في أكاديمية أثر وألتزم بها في حال قبولي. <em>I agree to the <span class="terms-link-en">Volunteer Terms &amp; Conditions</span>.</em></span>
           </label>
         </div>
         <div class="form-error full" id="form-error"></div>
@@ -195,6 +193,14 @@
     </div>
     <p class="apply-foot"><a href="index.html">لديك حساب؟ تسجيل الدخول</a> <span aria-hidden="true">·</span> <a href="https://athar.my" target="_blank" rel="noopener" dir="ltr">athar.my</a></p>
   </main>
+  <div class="terms-sheet" id="terms-sheet" hidden>
+    <div class="terms-panel" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+      <header><h2 id="terms-title">الشروط والأحكام للمتطوعين</h2><button type="button" class="terms-close" id="terms-close" aria-label="إغلاق">&times;</button></header>
+      <div class="terms-body" id="terms-body"></div>
+      <footer><button type="button" class="submit-btn" id="terms-accept">قرأتها وأوافق</button></footer>
+    </div>
+  </div>
+  <script src="js/volunteer-terms.js"></script>
   <script src="js/apply.js"></script>
   <script src="js/pwa.js"></script>
   <script>

@@ -214,7 +214,7 @@
               </div>
               <div>
                 <div style="font-size:11px; color:var(--neutral-500); font-weight:700; text-transform:uppercase;">${App.currentLang === 'ar' ? 'المستوى الدراسي' : 'Study Level'}</div>
-                <div style="font-weight:600; font-size:14px;">${escapeHtml(v.study_level || "—")}</div>
+                <div style="font-weight:600; font-size:14px;">${escapeHtml((window.AtharAnswers ? window.AtharAnswers.showValue(v.study_level) : v.study_level) || "—")}</div>
               </div>
               <div>
                 <div style="font-size:11px; color:var(--neutral-500); font-weight:700; text-transform:uppercase;">${t("dob") || "Date of Birth"}</div>
@@ -237,17 +237,8 @@
               <div class="stat-box"><span class="stat-box-label">${t("kpi_certificates")}</span><span class="stat-box-value num-ltr">${stats.certsCount}</span></div>
             </div>
 
-            ${splitNotes(v.notes).length > 0 ? `
-              <div style="margin-bottom:16px;">
-                <div style="font-size:12px; font-weight:700; color:var(--neutral-600); margin-bottom:6px;">${t("notes") || "Notes"}</div>
-                <div style="display:flex; flex-direction:column; gap:6px;">
-                  ${splitNotes(v.notes).map(n => `
-                    <div style="padding:8px 12px; background:var(--neutral-50); border-inline-start:3px solid var(--primary); border-radius:6px; font-size:13px; color:var(--neutral-700);">
-                      ${n}
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
+            ${(v.notes || v.application) && window.AtharAnswers ? `
+              <div style="margin-bottom:16px;">${window.AtharAnswers.html(v, { skip: ["phone", "email", "gender", "dob", "skills"] })}</div>
             ` : ''}
 
             ${(v.skills && v.skills.length) ? `
@@ -1510,7 +1501,7 @@
             <div class="profile-meta-row">
               ${a !== null ? `<div class="profile-meta-item"><strong>${a}</strong> ${App.currentLang === 'ar' ? 'سنة' : 'years old'}</div>` : ''}
               ${vol.nationality ? `<div class="profile-meta-item">${escapeHtml(vol.nationality)}</div>` : ''}
-              ${vol.study_level ? `<div class="profile-meta-item">${escapeHtml(vol.study_level)}</div>` : ''}
+              ${vol.study_level ? `<div class="profile-meta-item">${escapeHtml(window.AtharAnswers ? window.AtharAnswers.showValue(vol.study_level) : vol.study_level)}</div>` : ''}
               <div class="profile-meta-item">
                 <span>${ic("building", 14)}</span>
                 <span>${escapeHtml(comm ? (App.currentLang === 'ar' ? comm.name_ar : comm.name_en) : '—')}</span>
@@ -1571,24 +1562,15 @@
             <div class="card-title" style="margin-bottom:12px;">${ic("info", 16)} ${App.currentLang === 'ar' ? 'التفاصيل الشخصية' : 'Personal Details'}</div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
               <div><div style="font-size:11px; color:var(--neutral-500); font-weight:700;">${App.currentLang === 'ar' ? 'الجنسية' : 'Nationality'}</div><div style="font-weight:600;">${escapeHtml(vol.nationality || '—')}</div></div>
-              <div><div style="font-size:11px; color:var(--neutral-500); font-weight:700;">${App.currentLang === 'ar' ? 'المستوى الدراسي' : 'Study Level'}</div><div style="font-weight:600;">${escapeHtml(vol.study_level || '—')}</div></div>
+              <div><div style="font-size:11px; color:var(--neutral-500); font-weight:700;">${App.currentLang === 'ar' ? 'المستوى الدراسي' : 'Study Level'}</div><div style="font-weight:600;">${escapeHtml((window.AtharAnswers ? window.AtharAnswers.showValue(vol.study_level) : vol.study_level) || '—')}</div></div>
               <div><div style="font-size:11px; color:var(--neutral-500); font-weight:700;">${t("dob")}</div><div class="num-ltr" style="font-weight:600;">${vol.dob || '—'} ${a !== null ? `(${a} ${App.currentLang === 'ar' ? 'سنة' : 'y'})` : ''}</div></div>
               <div><div style="font-size:11px; color:var(--neutral-500); font-weight:700;">${t("gender")}</div><div style="font-weight:600;">${genderChip(vol.gender) || '—'}</div></div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-title" style="margin-bottom:12px;">${ic("note", 16)} ${t("notes")}</div>
-            ${notesArr.length === 0
-          ? '<p style="color:var(--neutral-500);">—</p>'
-          : `<div style="display:flex; flex-direction:column; gap:8px;">
-                   ${notesArr.map((n, i) => `
-                     <div style="padding:10px 14px; background:var(--neutral-50); border-inline-start:3px solid var(--primary); border-radius:8px; font-size:13px; color:var(--neutral-800); line-height:1.6;">
-                       <span style="color:var(--neutral-400); font-size:11px; font-weight:700; margin-inline-end:6px;">#${i + 1}</span>
-                       ${n}
-                     </div>
-                   `).join('')}
-                 </div>`}
+            <div class="card-title" style="margin-bottom:12px;">${ic("note", 16)} ${App.currentLang === 'ar' ? 'بيانات طلب التطوع والملاحظات' : 'Application & notes'}</div>
+            ${window.AtharAnswers ? window.AtharAnswers.html(vol, { skip: ["phone", "email", "gender", "dob"] }) : (notesArr.length === 0 ? '<p style="color:var(--neutral-500);">—</p>' : notesArr.map(n => `<p>${escapeHtml(n)}</p>`).join(''))}
           </div>
         ` : activeTab === "attendance" ? `
           ${attendanceRecords.length > 0 ? `
