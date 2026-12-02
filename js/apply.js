@@ -28,6 +28,26 @@
 
   const form = document.getElementById("apply-form");
 
+  // Turn the server's reply into a message an applicant can act on.
+  const FIELD_AR = {
+    fullName: "الاسم", age: "تاريخ الميلاد", gender: "الجنس", phone: "رقم الهاتف", email: "البريد الإلكتروني",
+    nationality: "الجنسية", placeOfResidence: "مكان الإقامة", educationalLevel: "المستوى التعليمي",
+    fieldOfStudy: "التخصص", educationalInstitution: "الجهة التعليمية", volunteeredBefore: "التطوع السابق",
+    skills: "المهارات", preferredArea: "المجال المفضل", commitPreparation: "الالتزام بالحضور",
+    restrictions: "القيود", transportation: "المواصلات", suggestions: "الاقتراحات", pledge: "الشروط والأحكام", consent: "التعهد بصحة المعلومات",
+  };
+  function serverError(status, body) {
+    if (status === 429) return "تم إرسال طلبات كثيرة من نفس الجهاز، حاول بعد قليل. / Too many submissions, please try again later.";
+    const err = body && body.error;
+    const details = err && err.details && typeof err.details === "object" ? Object.keys(err.details) : [];
+    if (details.length) {
+      const names = details.map((k) => FIELD_AR[k] || k).join("، ");
+      return `يرجى مراجعة: ${names}. / Please check: ${details.join(", ")}.`;
+    }
+    if (err && err.code === "DUPLICATE_APPLICATION") return "يوجد طلب سابق بنفس البريد أو الجوال. / An application with this email or phone already exists.";
+    return (err && err.message) || (body && body.message) || "تعذّر إرسال الطلب، حاول مرة أخرى. / Submission failed. Please try again.";
+  }
+
   function ageFromDob(iso) {
     if (!iso) return null;
     const d = new Date(iso + "T00:00:00");
@@ -175,8 +195,9 @@
     const payload = {
       fullName,
       age: Number(age),
-      dob,                                   // stored once the server accepts it; age is derived from it
-      termsVersion: (window.AtharTerms && window.AtharTerms.version) || null,
+      // The server's schema rejects unknown keys, so only the fields it knows
+      // are sent. Age is derived from the date of birth above; send `dob` and
+      // the terms version once the API adds those fields.
       gender,
       phone,
       email,
@@ -219,8 +240,7 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         const body = await res.json().catch(() => null);
-        const msg = (body && body.error && body.error.message) || "تعذّر إرسال الطلب، حاول مرة أخرى. / Submission failed. Please try again.";
-        showError(msg);
+        showError(serverError(res.status, body));
       }
     } catch (e) {
       showError("تعذّر الاتصال بالخادم، تحقق من الإنترنت. / Cannot reach the server. Check your connection.");
