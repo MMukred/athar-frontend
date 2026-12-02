@@ -102,7 +102,36 @@ window.AtharAnswers = (function () {
     });
   }
 
+  // Pull out every {...} JSON object in the text (the server stores the form
+  // answers as JSON inside the notes) and return the text that is left.
+  function takeJson(text, out) {
+    let rest = String(text || "");
+    let guard = 0;
+    while (guard++ < 10) {
+      const start = rest.indexOf("{");
+      if (start < 0) break;
+      let depth = 0, end = -1, inStr = false, esc = false;
+      for (let i = start; i < rest.length; i++) {
+        const ch = rest[i];
+        if (inStr) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') inStr = false; continue; }
+        if (ch === '"') inStr = true;
+        else if (ch === "{") depth++;
+        else if (ch === "}") { depth--; if (depth === 0) { end = i; break; } }
+      }
+      if (end < 0) break;
+      let obj = null;
+      try { obj = JSON.parse(rest.slice(start, end + 1)); } catch (e) { obj = null; }
+      if (!obj || typeof obj !== "object") break;
+      fromObject(obj, out);
+      // Drop the JSON and any short "Application:"-style label right before it.
+      const before = rest.slice(0, start).replace(/[^\n]{0,40}[:：]\s*$/, "");
+      rest = before + rest.slice(end + 1);
+    }
+    return rest;
+  }
+
   function fromNotes(text, out, extra) {
+    text = takeJson(text, out);
     String(text || "").split(/\r?\n/).forEach((line) => {
       const t = line.trim();
       if (!t) return;
